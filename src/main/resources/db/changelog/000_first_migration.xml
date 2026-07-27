@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- 1. Crear el Esquema -->
+    <changeSet id="000-create-schema" author="luis">
+        <sql>
+            CREATE SCHEMA IF NOT EXISTS chat;
+        </sql>
+    </changeSet>
+
+    <!-- 2. Secuencia usada por Hibernate -->
+    <!-- 2. Secuencias esperadas por Hibernate/Panache -->
+    <changeSet id="002-create-sequences" author="luis" runAlways="true">
+        <createSequence schemaName="chat"
+                        sequenceName="actors_seq"
+                        startValue="1"
+                        incrementBy="50"/>
+
+        <createSequence schemaName="chat"
+                        sequenceName="chats_seq"
+                        startValue="1"
+                        incrementBy="50"/>
+
+        <createSequence schemaName="chat"
+                        sequenceName="messages_seq"
+                        startValue="1"
+                        incrementBy="50"/>
+    </changeSet>
+
+    <!-- 3. Tabla ACTORS -->
+    <changeSet id="003-create-table-actors" author="luis">
+        <createTable schemaName="chat" tableName="actors">
+            <column name="id" type="BIGINT" valueSequenceNext="hibernate_sequence">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="user_id" type="UUID">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_actors_user_id"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 4. Tabla CHATS -->
+    <changeSet id="004-create-table-chats" author="luis">
+        <createTable schemaName="chat" tableName="chats">
+            <column name="id" type="BIGINT" valueSequenceNext="hibernate_sequence">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="title" type="VARCHAR(255)"/>
+
+            <column name="chat_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="created_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <!-- 5. Tabla ACTOR_CHATS (Tabla intermedia con EmbeddedId) -->
+    <changeSet id="005-create-table-actor-chats" author="luis">
+        <createTable schemaName="chat" tableName="actor_chats">
+            <column name="actor_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="chat_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="joined_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="role" type="VARCHAR(50)" defaultValue="MEMBER"/>
+        </createTable>
+
+        <addPrimaryKey schemaName="chat"
+                       tableName="actor_chats"
+                       columnNames="actor_id, chat_id"
+                       constraintName="pk_actor_chats"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="chat"
+                                 baseTableName="actor_chats"
+                                 baseColumnNames="actor_id"
+                                 referencedTableSchemaName="chat"
+                                 referencedTableName="actors"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_actor_chats_actor"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="chat"
+                                 baseTableName="actor_chats"
+                                 baseColumnNames="chat_id"
+                                 referencedTableSchemaName="chat"
+                                 referencedTableName="chats"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_actor_chats_chat"/>
+    </changeSet>
+
+    <!-- 6. Tabla MESSAGES -->
+    <changeSet id="006-create-table-messages" author="luis">
+        <createTable schemaName="chat" tableName="messages">
+            <column name="id" type="BIGINT" valueSequenceNext="hibernate_sequence">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="chat_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="sender_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="content" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="sent_at" type="TIMESTAMP" defaultValueComputed="CURRENT_TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addForeignKeyConstraint baseTableSchemaName="chat"
+                                 baseTableName="messages"
+                                 baseColumnNames="chat_id"
+                                 referencedTableSchemaName="chat"
+                                 referencedTableName="chats"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_messages_chat"/>
+
+        <addForeignKeyConstraint baseTableSchemaName="chat"
+                                 baseTableName="messages"
+                                 baseColumnNames="sender_id"
+                                 referencedTableSchemaName="chat"
+                                 referencedTableName="actors"
+                                 referencedColumnNames="id"
+                                 constraintName="fk_messages_sender"/>
+    </changeSet>
+
+</databaseChangeLog>

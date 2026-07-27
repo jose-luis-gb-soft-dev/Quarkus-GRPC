@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package chat;
+
+option java_multiple_files = true;
+option java_package = "com.ejemplo.chat.infrastructure.adapters.in.grpc";
+option java_outer_classname = "ChatServiceProto";
+
+service ChatService {
+  rpc RegisterActor (RegisterActorRequest) returns (ActorResponse);
+
+  rpc CreateDirectChat (CreateDirectChatRequest) returns (ChatResponse);
+
+  rpc UpdateChatTitle (UpdateChatTitleRequest) returns (ChatResponse);
+
+  rpc DeleteChat (DeleteChatRequest) returns (DeleteChatResponse);
+}
+
+message RegisterActorRequest {
+  string user_id = 1;
+}
+
+message ActorResponse {
+  int64 id = 1;
+  string user_id = 2;
+}
+
+message CreateDirectChatRequest {
+  string creator_user_id = 1;
+  string target_user_id = 2;
+  string title = 3;
+}
+
+message ChatResponse {
+  int64 chat_id = 1;
+  string chat_type = 2;
+}
+
+message UpdateChatTitleRequest {
+  int64 chat_id = 1;
+  string new_title = 2;
+}
+
+message DeleteChatRequest {
+  int64 chat_id = 1;
+}
+
+message DeleteChatResponse {
+  string message = 1;
+}
